@@ -3,6 +3,7 @@ from http.server import ThreadingHTTPServer
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1])); sys.path.insert(0, str(Path(__file__).resolve().parent))
 import normal  # noqa
+from normal.version import APP_VERSION
 import main as M
 from test_premium import BFake
 from app.translator.subtitles import Cue
@@ -79,6 +80,8 @@ def test_normal_batch_through_the_http_api(tmp_path, monkeypatch):
 def test_premium_upload_voice_test_voice_and_review_fix(tmp_path, monkeypatch):
     import normal.preflight as PF
     monkeypatch.setattr(PF, "run", lambda *a, **k: [("ok", "x")])
+    import premium.services as PS
+    monkeypatch.setattr(PS, "load_tokens", lambda: ["hf_test_token"])        # don't depend on tokens stored on this machine
     app, srv, base, fakes = boot(tmp_path, monkeypatch)
     for g, n in (("male", "Sok"), ("female", "Dara")):
         code, r = call(base, app, f"/api/upload_voice?name={n}&gender={g}&ext=.mp3", raw=b"fake audio bytes")
@@ -146,7 +149,7 @@ def test_update_alert_download_verify_install_and_quit(tmp_path, monkeypatch):
     launched = []
     monkeypatch.setattr(M.updater, "launch_installer", lambda p: launched.append(str(p)))
     st = call(base, app, "/api/state")[1]
-    assert st["version"] == "1.0.0" and st["edition"]["edition"] == "full"
+    assert st["version"] == APP_VERSION and st["edition"]["edition"] == "full"
     u = call(base, app, "/api/update")[1]; assert u["available"] and u["latest"] == "1.1.0"
     assert call(base, app, "/api/update/install", {})[0] == 400                          # nothing downloaded yet
     assert call(base, app, "/api/update/download", {})[0] == 200
