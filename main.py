@@ -492,9 +492,43 @@ def already_running(port):
         return False
 
 
+def _app_browser():
+    """Edge (always on Windows 10/11) or Chrome, to show the page as a plain app window (no address bar / tabs)."""
+    if os.name != "nt":
+        return None
+    bases = [os.environ.get(k, "") for k in ("PROGRAMFILES(X86)", "PROGRAMFILES", "LOCALAPPDATA")]
+    for rel in (r"Microsoft\Edge\Application\msedge.exe", r"Google\Chrome\Application\chrome.exe"):
+        for b in bases:
+            if b and os.path.exists(os.path.join(b, rel)):
+                return os.path.join(b, rel)
+    return None
+
+
+def open_window(url, on_closed=None):
+    """Open url as an app window. Falls back to the normal browser. on_closed() runs when the window is closed."""
+    exe = _app_browser()
+    if exe:
+        try:
+            import subprocess
+            prof = os.path.join(os.environ.get("MEDIASTUDIO_HOME", os.path.expanduser("~")), "window_profile")   # own profile = own window process
+            t0 = time.time()
+            pr = subprocess.Popen([exe, f"--app={url}", f"--user-data-dir={prof}", "--window-size=1280,860", "--no-first-run", "--no-default-browser-check"])
+            if on_closed:
+                def _wait():
+                    pr.wait()
+                    if time.time() - t0 > 3:                                  # quick exit = handed off to another process: don't treat as closed
+                        on_closed()
+                threading.Thread(target=_wait, daemon=True).start()
+            return True
+        except Exception:  # noqa
+            pass
+    webbrowser.open(url)
+    return False
+
+
 def serve(app, port=8765, open_browser=True):
     if open_browser and already_running(port):                      # double-click twice = just show the window again
-        webbrowser.open(f"http://127.0.0.1:{port}/"); return None
+        open_window(f"http://127.0.0.1:{port}/"); return None
     srv = None
     for p in range(port, port + 20):
         try:
@@ -506,8 +540,11 @@ def serve(app, port=8765, open_browser=True):
     url = f"http://127.0.0.1:{srv.server_address[1]}/"
     print(f"{APP_NAME} {APP_VERSION}:", url, "(Ctrl+C to quit)")
     threading.Thread(target=lambda: print("update check:", {k: v for k, v in app.check_update(False).items() if k in ("available", "latest", "error", "configured")}), daemon=True).start()
+    def _closed():                                                    # window closed: stop the app, unless a job is still running (then it keeps going; double-click shows the window again)
+        if not app.runner.busy():
+            srv.shutdown()
     if open_browser:
-        threading.Timer(0.6, lambda: webbrowser.open(url)).start()
+        threading.Timer(0.6, lambda: open_window(url, _closed)).start()
     try:
         srv.serve_forever()
     except KeyboardInterrupt:

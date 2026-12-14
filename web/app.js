@@ -294,5 +294,5 @@ async function checkUpdate(force) {
   if (force) { const i = upd.info; alert(!i.configured ? "មិនទាន់កំណត់ប្រភពធ្វើបច្ចុប្បន្នភាព (មើល docs/BUILD_AND_UPDATE.md)" : i.error ? "ពិនិត្យមិនបាន: " + i.error : i.available ? "មានកំណែថ្មី v" + i.latest : "អ្នកមានកំណែចុងក្រោយបំផុត v" + i.current); }
 }
 $("#chk").onclick = () => checkUpdate(true);
-$("#quit").onclick = async () => { if (!confirm("បិទកម្មវិធី MediaStudio?")) return; try { await api("/api/quit", {}); } catch (e) { if (confirm(e.message + "\nបិទដោយបង្ខំ?")) await api("/api/quit", {force: true}); } document.body.innerHTML = "<p style='padding:30px'>MediaStudio ត្រូវបានបិទ។ អ្នកអាចបិទ tab នេះ។</p>"; };
+$("#quit").onclick = async () => { if (!confirm("បិទកម្មវិធី MediaStudio?")) return; try { await api("/api/quit", {}); } catch (e) { if (confirm(e.message + "\nបិទដោយបង្ខំ?")) await api("/api/quit", {force: true}); } document.body.innerHTML = "<p style='padding:30px'>MediaStudio ត្រូវបានបិទ។ អ្នកអាចបិទបង្អួចនេះ។</p>"; setTimeout(() => window.close(), 400); };
 setTimeout(() => checkUpdate(false), 1200); setInterval(() => checkUpdate(false), 3 * 3600 * 1000);
