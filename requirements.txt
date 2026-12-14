@@ -1,0 +1,22 @@
+# core (same engines as your old project; install the CUDA build of torch for the GPU)
+# (PySide6 is only for the OLD desktop window in frontend/: optional. main.py needs no extra web package.)
+numpy
+opencv-python
+Pillow
+edge-tts
+rapidocr_onnxruntime      # or: easyocr
+google-generativeai       # only if your copied providers need it; Gemini is called through app/ai/providers.py
+psutil
+keyring
+imageio-ffmpeg            # FFmpeg fallback when ffmpeg is not on PATH
+demucs                    # Demucs (local GPU)
+# Premium (same engines as your old project's Smart Script + clone)
+gradio_client
+faster-whisper
+pyannote.audio
+torchaudio
+# Google Drive (only for the Drive destination)
+google-api-python-client
+google-auth-oauthlib
+# tests
+pytest

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="km">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="token" content="__TOKEN__">
+<title>MediaStudio</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <a href="#" class="brand" id="brand">MediaStudio</a>
+  <span class="sub">Auto Batch Dub · ដាក់សំឡេងខ្មែរលើវីដេអូចិន</span>
+  <span class="grow"></span>
+  <span id="ver" class="pill"></span>
+  <button id="chk" title="ពិនិត្យកំណែថ្មី">↻ កំណែ</button>
+  <button id="quit" class="danger" title="បិទកម្មវិធី">⏻ បិទ</button>
+</header>
+<div id="update" hidden></div>
+
+<main id="home">
+  <h1>ជ្រើសរបៀប</h1>
+  <div class="cards">
+    <button class="big" data-go="normal">
+      <b>Auto Batch Dub — Normal</b>
+      <span>ស្រាល · សំឡេង Piseth តែមួយ · ខ្មែរនិយាយធម្មជាតិ · រកអក្សរខ្វះរហូតពេញ · Sync Guard · ចំណងជើង Hook + Hashtag · Google Drive</span>
+    </button>
+    <button class="big" data-go="premium">
+      <b>Auto Batch Dub — Premium</b><em id="edtag" class="pill warn" hidden></em>
+      <span>សំឡេងមនុស្សពិត (clone) · តួអង្គប្រុស/ស្រី · អារម្មណ៍ស្រាល · Hugging Face token វិលជារង្វង់ · Character bible · Series</span>
+    </button>
+  </div>
+</main>
+
+<main id="panel" hidden></main>
+
+<div id="overlay" hidden></div>
+<script src="/app.js"></script>
+</body>
+</html>

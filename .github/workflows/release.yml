@@ -1,0 +1,43 @@
+# Push a tag like v1.1.0 -> builds the LITE installer on Windows and publishes it (with latest.json) as a GitHub Release.
+name: release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install -r requirements-lite.txt pytest
+      - run: python -m pytest tests -q
+      - name: Check the tag matches normal/version.py
+        shell: python
+        run: |
+          import os, sys
+          sys.path.insert(0, ".")
+          from normal.version import APP_VERSION
+          tag = os.environ["GITHUB_REF_NAME"].lstrip("v")
+          sys.exit(0 if tag == APP_VERSION else f"tag {tag} != APP_VERSION {APP_VERSION}")
+      - run: pyinstaller --noconfirm --clean --distpath dist --workpath build packaging/MediaStudio.spec
+        env: { MS_EDITION: lite }
+      - run: choco install innosetup -y --no-progress
+      - run: |
+          $v = "${{ github.ref_name }}".TrimStart("v")
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" packaging\installer.iss /DAppVersion=$v /DEdition=lite
+      - name: Manifest
+        shell: bash
+        run: |
+          EXE=$(ls dist/MediaStudio_Setup_*.exe | head -1)
+          URL="https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/$(basename $EXE)"
+          python packaging/make_manifest.py "$EXE" "$URL" "Release ${{ github.ref_name }}" > dist/latest.json
+          echo "SHA256: $(python -c "import json;print(json.load(open('dist/latest.json'))['sha256'])")" > notes.txt
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/MediaStudio_Setup_*.exe
+            dist/latest.json
+          body_path: notes.txt

@@ -1,0 +1,8 @@
+{
+  "version": "1.1.0",
+  "url": "https://example.com/downloads/MediaStudio_Setup_1.1.0.exe",
+  "sha256": "<64 hex characters: python packaging/make_manifest.py makes this file for you>",
+  "notes": "ថ្មី: ...\nកែ: ...",
+  "page": "https://example.com/mediastudio",
+  "min_supported": ""
+}

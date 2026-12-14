@@ -1,0 +1,13 @@
+# LITE edition (Normal): no torch -> a small installer. Premium / Demucs / GPU need the FULL edition (requirements.txt + CUDA torch).
+numpy
+opencv-python-headless
+Pillow
+edge-tts
+rapidocr_onnxruntime
+psutil
+keyring
+imageio-ffmpeg
+gradio_client
+google-api-python-client
+google-auth-oauthlib
+pyinstaller
